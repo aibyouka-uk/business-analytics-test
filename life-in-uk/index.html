@@ -8,6 +8,54 @@
 <meta name="description" content="Offline practice for the Life in the UK test (3rd edition): mock exams, practice by chapter, flashcards, key facts and weak-area drills.">
 <title>Life in the UK Test Prep</title>
 <link rel="icon" href="data:,">
+<!-- Offline / Home Screen additions (used only when served over http/https; harmless on a local file:// copy) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Life in the UK">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script id="liuk-offline">
+(function () {
+  "use strict";
+  // Only the hosted copy (http/https) gets the manifest, Home Screen icon and service worker.
+  // A local file:// copy stays a single self-contained file and makes no extra requests.
+  var proto = "";
+  try { proto = location.protocol; } catch (e) { return; }
+  if (proto !== "https:" && proto !== "http:") return;
+  function addLink(rel, href, sizes) {
+    try {
+      var l = document.createElement("link");
+      l.rel = rel; l.href = href; if (sizes) l.setAttribute("sizes", sizes);
+      l.setAttribute("data-liuk-offline", "");
+      (document.head || document.documentElement).appendChild(l);
+    } catch (e) { }
+  }
+  // Resolve against this page's folder, even if the URL has no trailing slash (/life-in-uk).
+  var dir;
+  try {
+    dir = new URL(location.href);
+    dir.search = ""; dir.hash = "";
+    if (!/\/$/.test(dir.pathname)) dir.pathname = /\/[^\/]*\.[^\/]*$/.test(dir.pathname) ? dir.pathname.replace(/[^\/]*$/, "") : dir.pathname + "/";
+  } catch (e) { return; }
+  addLink("manifest", new URL("manifest.webmanifest", dir).href);
+  addLink("apple-touch-icon", new URL("apple-touch-icon.png", dir).href, "180x180");
+  if (!("serviceWorker" in navigator)) return;
+  function register() {
+    try {
+      // sw.js sits next to this page, so its scope is this folder only (e.g. /life-in-uk/).
+      navigator.serviceWorker.register(new URL("sw.js", dir).href, { scope: dir.href }).then(function (reg) {
+        // Look for a new version when the app comes back to the foreground (later launch).
+        try {
+          document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible") { try { reg.update().catch(function () { }); } catch (e) { } }
+          });
+        } catch (e) { }
+      }).catch(function () { });
+    } catch (e) { }
+  }
+  if (document.readyState === "complete") register();
+  else window.addEventListener("load", register);
+})();
+</script>
 <style id="liuk-css">
 :root{--bg:#f3f5fa;--surface:#fff;--surface2:#eaeff8;--text:#0f1b33;--muted:#56637c;--primary:#12294d;--primary2:#1c3d73;--on-primary:#fff;--accent:#c8102e;--blue:#1f56b5;--ok:#0f7a58;--okbg:#e2f5ec;--bad:#b3261e;--badbg:#fdeceb;--warn:#8f5200;--warnbg:#fff2d6;--border:#d5dcea;--shadow:0 1px 2px rgba(16,28,56,.06),0 6px 18px rgba(16,28,56,.07);--r:14px;--focus:#2a6df4}
 [data-theme="dark"]{--bg:#0a1120;--surface:#131e36;--surface2:#1b2a4a;--text:#e8eefb;--muted:#a1b1cf;--primary:#5b8cf5;--primary2:#7ba2ff;--on-primary:#06122b;--accent:#ff5a6e;--blue:#7ba2ff;--ok:#4cd6a0;--okbg:#10372c;--bad:#ff8a80;--badbg:#3d1a1a;--warn:#ffc266;--warnbg:#3a2a0c;--border:#2a3a5e;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35);--focus:#8fb1ff}
